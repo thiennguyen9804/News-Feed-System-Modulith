@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Database-Level Cursor & Limit Pagination
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-24
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-24
 **Feature**: [spec.md](file:///home/hayashing/IdeaProjects/NewsFeedSystemDesign/specs/008-db-cursor-pagination/spec.md)
 
 ## Content Quality

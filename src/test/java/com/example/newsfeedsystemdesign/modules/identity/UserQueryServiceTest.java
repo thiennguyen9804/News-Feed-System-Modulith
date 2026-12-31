@@ -18,10 +18,13 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UserQueryServiceTest {
 
-    @Mock UserSettingsRepository settingsRepository;
-    @Mock UserRepository userRepository;
+    @Mock
+    UserSettingsRepository settingsRepository;
+    @Mock
+    UserRepository userRepository;
 
-    @InjectMocks UserQueryPort.UserQueryService service;
+    @InjectMocks
+    UserQueryPort.UserQueryService service;
 
     @Test
     void canReceivePostFrom_blocksMutedBlockedAndPrivate() {

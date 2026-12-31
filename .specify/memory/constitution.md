@@ -13,29 +13,34 @@ Follow-up TODO: Confirm the original ratification date.
 ## Core Principles
 
 ### I. Bounded Contexts Own Their Data
+
 Each bounded context MUST own its persistence schema and cache keyspace. A module MUST NOT
 join another module's tables or persist another module's ORM entities; cross-context references
 MUST use identifiers. This keeps module ownership explicit and permits independent evolution.
 
 ### II. Module Communication Uses Explicit Contracts
+
 Modules MUST interact only through published ports or domain events; internal implementation
 details MUST remain private. Publishing and fanout MUST cross an asynchronous event or queue
 abstraction, even when the initial adapter runs in-process. This limits coupling and supports
 replacing infrastructure without rewriting domain behavior.
 
 ### III. Feed Semantics Preserve Correctness and User Preferences
+
 Feeds MUST be returned in reverse-chronological order and paginated. Fanout and read-time
 merging MUST honor applicable mute, block, and visibility settings. High-follower authors
 MUST be handled without unbounded write fanout, using the documented hybrid push/pull approach
 or an explicitly reviewed equivalent. These rules protect feed integrity and user controls.
 
 ### IV. Workloads Remain Bounded and Scalable
+
 Feed timelines MUST have a configurable size limit, and feed retrieval MUST use pagination
 and batched hydration rather than unbounded per-item lookups. Cache and queue implementations
 MUST be accessed through replaceable interfaces. This bounds resource use while allowing
 storage and delivery infrastructure to evolve.
 
 ### V. Targeted Testing & Root-Located Suites
+
 Unit tests MAY be written under `src/test/` to cover core domain logic. Other test suites—such
 as `k6` load tests and Cucumber/BDD suites—MUST be located at the repository root (for example,
 `load-tests/` or `bdd-tests/` / `cucumber/`), separate from unit tests.
@@ -68,4 +73,5 @@ Versioning follows semantic versioning: MAJOR for backward-incompatible governan
 MINOR for new principles or materially expanded requirements, and PATCH for clarifications
 that do not change obligations.
 
-**Version**: 3.0.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date not recorded | **Last Amended**: 2026-12-22
+**Version**: 3.0.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date not recorded | **Last Amended**:
+2026-12-22

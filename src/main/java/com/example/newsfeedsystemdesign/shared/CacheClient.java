@@ -10,7 +10,9 @@ import java.util.function.UnaryOperator;
 
 public interface CacheClient {
     <T> void put(String key, T value);
+
     <T> Optional<T> get(String key, Class<T> type);
+
     <T> T update(String key, Class<T> type, Supplier<T> initialValue, UnaryOperator<T> mutation);
 
     @Component

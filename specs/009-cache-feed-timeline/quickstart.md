@@ -11,7 +11,8 @@
 ./mvnw test -Dtest=FeedWriteServiceTest,FeedQueryServiceTest
 ```
 
-Expected result: both test classes pass. Tests verify cache-backed append, max-size trimming, bounded cursor reads, cache-miss behavior, and no timeline database fallback.
+Expected result: both test classes pass. Tests verify cache-backed append, max-size trimming, bounded cursor reads,
+cache-miss behavior, and no timeline database fallback.
 
 ## Full validation
 
@@ -19,4 +20,5 @@ Expected result: both test classes pass. Tests verify cache-backed append, max-s
 ./mvnw test
 ```
 
-Expected result: all unit and root-located Cucumber tests pass; existing feed API and non-timeline behavior remain unchanged.
+Expected result: all unit and root-located Cucumber tests pass; existing feed API and non-timeline behavior remain
+unchanged.

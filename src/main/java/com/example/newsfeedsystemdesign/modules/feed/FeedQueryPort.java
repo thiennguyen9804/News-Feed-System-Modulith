@@ -1,11 +1,6 @@
 package com.example.newsfeedsystemdesign.modules.feed;
 
-import com.example.newsfeed.contracts.model.AuthorSummary;
-import com.example.newsfeed.contracts.model.FeedActions;
-import com.example.newsfeed.contracts.model.FeedCounters;
-import com.example.newsfeed.contracts.model.FeedPageResponse;
-import com.example.newsfeed.contracts.model.HydratedFeedItem;
-import com.example.newsfeed.contracts.model.Post;
+import com.example.newsfeed.contracts.model.*;
 import com.example.newsfeedsystemdesign.modules.identity.UserQueryPort;
 import com.example.newsfeedsystemdesign.modules.post.PostQueryPort;
 import com.example.newsfeedsystemdesign.modules.socialgraph.SocialGraphPort;

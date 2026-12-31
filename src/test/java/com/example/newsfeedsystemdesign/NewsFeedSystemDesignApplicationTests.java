@@ -10,7 +10,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class NewsFeedSystemDesignApplicationTests {
 
-    @Autowired JdbcTemplate jdbcTemplate;
+    @Autowired
+    JdbcTemplate jdbcTemplate;
 
     @Test
     void contextLoads() {

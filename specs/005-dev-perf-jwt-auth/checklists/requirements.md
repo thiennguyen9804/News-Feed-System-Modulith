@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Default & Perf Profile Permissive JWT Auth
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-22
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-22
 **Feature**: [spec.md](file:///home/hayashing/IdeaProjects/NewsFeedSystemDesign/specs/005-dev-perf-jwt-auth/spec.md)
 
 ## Content Quality

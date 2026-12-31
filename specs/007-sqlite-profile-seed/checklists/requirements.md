@@ -1,7 +1,6 @@
 # Specification Quality Checklist: SQLite Profile, Dynamic Driver Dependency & Seed Script
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-24
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-24
 **Feature**: [spec.md](file:///home/hayashing/IdeaProjects/NewsFeedSystemDesign/specs/007-sqlite-profile-seed/spec.md)
 
 ## Content Quality

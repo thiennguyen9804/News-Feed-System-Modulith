@@ -7,12 +7,12 @@ import com.example.newsfeedsystemdesign.modules.identity.UserQueryPort;
 import com.example.newsfeedsystemdesign.modules.post.PostQueryPort;
 import com.example.newsfeedsystemdesign.modules.socialgraph.SocialGraphPort;
 import com.example.newsfeedsystemdesign.shared.CacheClient;
-import org.springframework.data.domain.PageRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -28,12 +28,17 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class FeedQueryServiceTest {
 
-    @Mock CacheClient cacheClient;
-    @Mock SocialGraphPort socialGraphPort;
-    @Mock PostQueryPort postQueryPort;
-    @Mock UserQueryPort userQueryPort;
+    @Mock
+    CacheClient cacheClient;
+    @Mock
+    SocialGraphPort socialGraphPort;
+    @Mock
+    PostQueryPort postQueryPort;
+    @Mock
+    UserQueryPort userQueryPort;
 
-    @InjectMocks FeedQueryPort.FeedQueryService service;
+    @InjectMocks
+    FeedQueryPort.FeedQueryService service;
 
     @Test
     void getHydratedFeed_mergesCelebrityFiltersAndPaginates() {

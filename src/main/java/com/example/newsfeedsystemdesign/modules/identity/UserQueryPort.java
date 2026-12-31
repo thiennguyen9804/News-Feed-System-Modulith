@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 
 public interface UserQueryPort {
     boolean canReceivePostFrom(String recipientId, String authorId);
+
     Map<String, AuthorSummary> findAuthorSummaries(List<String> userIds);
 
     default List<String> filterEligibleRecipients(List<String> recipientIds, String authorId) {

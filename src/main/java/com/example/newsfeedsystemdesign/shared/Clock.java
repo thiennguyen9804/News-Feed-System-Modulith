@@ -9,14 +9,6 @@ import java.util.UUID;
 public interface Clock {
     OffsetDateTime now();
 
-    @Component
-    class SystemClock implements Clock {
-        @Override
-        public OffsetDateTime now() {
-            return OffsetDateTime.now(ZoneOffset.UTC);
-        }
-    }
-
     interface IdGenerator {
         String nextId();
 
@@ -26,6 +18,14 @@ public interface Clock {
             public String nextId() {
                 return UUID.randomUUID().toString();
             }
+        }
+    }
+
+    @Component
+    class SystemClock implements Clock {
+        @Override
+        public OffsetDateTime now() {
+            return OffsetDateTime.now(ZoneOffset.UTC);
         }
     }
 }

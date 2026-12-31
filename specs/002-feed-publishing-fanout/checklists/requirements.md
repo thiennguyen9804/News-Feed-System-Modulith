@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Feed Publishing & Fanout Flow
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-20
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-20
 **Feature**: [spec.md](file:///home/hayashing/IdeaProjects/NewsFeedSystemDesign/specs/002-feed-publishing-fanout/spec.md)
 
 ## Content Quality

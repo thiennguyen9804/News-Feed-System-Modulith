@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Cache-Backed Feed Timeline
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-25
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-25
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality

@@ -14,7 +14,9 @@ import java.util.List;
 
 public interface PostQueryPort {
     List<Post> findPostsByIds(List<String> postIds);
+
     List<Post> findRecentPostsByAuthors(List<String> authorIds, int limit);
+
     List<Post> findRecentPostsByAuthors(
             List<String> authorIds, Instant cursorTime, Pageable pageable);
 
@@ -22,6 +24,16 @@ public interface PostQueryPort {
     @RequiredArgsConstructor
     class PostQueryService implements PostQueryPort {
         private final PostRepository postRepository;
+
+        private static Post toContract(PostEntity e) {
+            return new Post(
+                    e.getId(),
+                    e.getAuthorId(),
+                    e.getContent(),
+                    e.getMediaUrls().stream().map(URI::create).toList(),
+                    OffsetDateTime.ofInstant(e.getCreatedAt(), ZoneOffset.UTC)
+            );
+        }
 
         @Override
         public List<Post> findPostsByIds(List<String> postIds) {
@@ -52,20 +64,10 @@ public interface PostQueryPort {
             List<PostEntity> posts = cursorTime == null
                     ? postRepository.findByAuthorIdInOrderByCreatedAtDesc(authorIds, pageable)
                     : postRepository.findByAuthorIdInAndCreatedAtLessThanOrderByCreatedAtDesc(
-                            authorIds, cursorTime, pageable);
+                    authorIds, cursorTime, pageable);
             return posts.stream()
                     .map(PostQueryService::toContract)
                     .toList();
-        }
-
-        private static Post toContract(PostEntity e) {
-            return new Post(
-                    e.getId(),
-                    e.getAuthorId(),
-                    e.getContent(),
-                    e.getMediaUrls().stream().map(URI::create).toList(),
-                    OffsetDateTime.ofInstant(e.getCreatedAt(), ZoneOffset.UTC)
-            );
         }
     }
 }

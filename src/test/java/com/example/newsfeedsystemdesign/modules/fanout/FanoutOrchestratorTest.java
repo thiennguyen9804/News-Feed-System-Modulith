@@ -16,19 +16,22 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class FanoutOrchestratorTest {
 
-    @Mock SocialGraphPort socialGraphPort;
-    @Mock UserQueryPort userQueryPort;
-    @Mock ApplicationEventPublisher eventPublisher;
-    @Mock FeedWritePort feedWritePort;
+    @Mock
+    SocialGraphPort socialGraphPort;
+    @Mock
+    UserQueryPort userQueryPort;
+    @Mock
+    ApplicationEventPublisher eventPublisher;
+    @Mock
+    FeedWritePort feedWritePort;
 
-    @InjectMocks FanoutOrchestrator orchestrator;
+    @InjectMocks
+    FanoutOrchestrator orchestrator;
 
     @Test
     void onPostPublished_skipsPushForCelebrity() {

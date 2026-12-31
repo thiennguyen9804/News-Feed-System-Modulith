@@ -15,7 +15,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class SocialGraphServiceTest {
 
-    @Mock RelationshipRepository repository;
+    @Mock
+    RelationshipRepository repository;
 
     @Test
     void isCelebrity_respectsConfiguredThreshold() {

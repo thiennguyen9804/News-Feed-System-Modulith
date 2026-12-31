@@ -20,20 +20,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PostServiceTest {
 
-    @Mock PostRepository postRepository;
-    @Mock CacheClient cacheClient;
-    @Mock ApplicationEventPublisher eventPublisher;
-    @Mock Clock clock;
-    @Mock Clock.IdGenerator idGenerator;
+    @Mock
+    PostRepository postRepository;
+    @Mock
+    CacheClient cacheClient;
+    @Mock
+    ApplicationEventPublisher eventPublisher;
+    @Mock
+    Clock clock;
+    @Mock
+    Clock.IdGenerator idGenerator;
 
-    @InjectMocks PostCommandPort.PostService service;
+    @InjectMocks
+    PostCommandPort.PostService service;
 
     @Test
     void createPost_persistsCachesAndPublishesEvent() {

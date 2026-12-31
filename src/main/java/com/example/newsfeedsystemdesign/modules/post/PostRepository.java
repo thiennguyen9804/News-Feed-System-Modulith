@@ -8,6 +8,7 @@ import java.util.List;
 
 public interface PostRepository extends JpaRepository<PostEntity, String> {
     List<PostEntity> findByAuthorIdInOrderByCreatedAtDesc(List<String> authorIds, Pageable pageable);
+
     List<PostEntity> findByAuthorIdInAndCreatedAtLessThanOrderByCreatedAtDesc(
             List<String> authorIds, Instant cursor, Pageable pageable);
 }

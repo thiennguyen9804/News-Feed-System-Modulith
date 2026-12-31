@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Real JWT Signature Validation & Perf Bypass Profile
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-24
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-24
 **Feature**: [spec.md](file:///home/hayashing/IdeaProjects/NewsFeedSystemDesign/specs/006-real-jwt-auth/spec.md)
 
 ## Content Quality

@@ -23,7 +23,8 @@ description: "Task list for NewsFeed OpenAPI Entities"
 
 **Purpose**: Initialize contract directory and OpenAPI 3.0.3 document skeleton
 
-- [x] T001 Create `contracts/` directory at repository root and initialize `contracts/openapi.yaml` with OpenAPI `3.0.3` header, `info`, `servers`, and `components.securitySchemes.bearerAuth`
+- [x] T001 Create `contracts/` directory at repository root and initialize `contracts/openapi.yaml` with OpenAPI `3.0.3`
+  header, `info`, `servers`, and `components.securitySchemes.bearerAuth`
 
 ---
 
@@ -31,7 +32,8 @@ description: "Task list for NewsFeed OpenAPI Entities"
 
 **Purpose**: Define shared primitive/reusable components required by all stories
 
-- [x] T002 Add `components/parameters` (`CursorParam`, `LimitParam`) and `components/schemas` base structure in `contracts/openapi.yaml`
+- [x] T002 Add `components/parameters` (`CursorParam`, `LimitParam`) and `components/schemas` base structure in
+  `contracts/openapi.yaml`
 
 **Checkpoint**: Foundation ready — user story schema and path definitions can now proceed
 
@@ -41,13 +43,17 @@ description: "Task list for NewsFeed OpenAPI Entities"
 
 **Goal**: Define edge endpoints (`POST /v1/me/feed`, `GET /v1/me/feed`) and core Post/Feed schemas.
 
-**Independent Test**: Validate `CreatePostRequest`, `CreatePostResponse`, `Post`, `HydratedFeedItem`, `FeedPageResponse`, and both `/v1/me/feed` paths in `contracts/openapi.yaml` against OpenAPI 3.0.3 schema rules.
+**Independent Test**: Validate `CreatePostRequest`, `CreatePostResponse`, `Post`, `HydratedFeedItem`,
+`FeedPageResponse`, and both `/v1/me/feed` paths in `contracts/openapi.yaml` against OpenAPI 3.0.3 schema rules.
 
 ### Implementation for User Story 1
 
-- [x] T003 [US1] Define `Post`, `CreatePostRequest`, and `CreatePostResponse` schemas in `contracts/openapi.yaml` (citing `data-model.md`: `Post.author_id` ID-only reference)
-- [x] T004 [US1] Define `AuthorSummary`, `FeedActions`, `FeedCounters`, `HydratedFeedItem`, and `FeedPageResponse` (`next_cursor` nullable string) in `contracts/openapi.yaml` (citing `data-model.md`: `FeedPageResponse.next_cursor`)
-- [x] T005 [US1] Define `POST /v1/me/feed` (`201 Created`) and `GET /v1/me/feed` (`200 OK` with `CursorParam`, `LimitParam`) paths in `contracts/openapi.yaml`
+- [x] T003 [US1] Define `Post`, `CreatePostRequest`, and `CreatePostResponse` schemas in `contracts/openapi.yaml`
+  (citing `data-model.md`: `Post.author_id` ID-only reference)
+- [x] T004 [US1] Define `AuthorSummary`, `FeedActions`, `FeedCounters`, `HydratedFeedItem`, and `FeedPageResponse`
+  (`next_cursor` nullable string) in `contracts/openapi.yaml` (citing `data-model.md`: `FeedPageResponse.next_cursor`)
+- [x] T005 [US1] Define `POST /v1/me/feed` (`201 Created`) and `GET /v1/me/feed` (`200 OK` with `CursorParam`,
+  `LimitParam`) paths in `contracts/openapi.yaml`
 
 **Checkpoint**: User Story 1 (MVP) complete and independently validatable.
 
@@ -57,13 +63,19 @@ description: "Task list for NewsFeed OpenAPI Entities"
 
 **Goal**: Define Identity, Social Graph, Feed Timeline, and Domain Event schemas using ID-only cross-module references.
 
-**Independent Test**: Inspect `contracts/openapi.yaml` `components/schemas` to confirm `UserProfile`, `UserSettings`, `Relationship`, `TimelineEntry`, `PostPublished`, and `FanoutPostToUser` use string IDs only.
+**Independent Test**: Inspect `contracts/openapi.yaml` `components/schemas` to confirm `UserProfile`, `UserSettings`,
+`Relationship`, `TimelineEntry`, `PostPublished`, and `FanoutPostToUser` use string IDs only.
 
 ### Implementation for User Story 2
 
-- [x] T006 [US2] Define `UserProfile` (`avatar_url` nullable) and `UserSettings` (`muted_user_ids`, `blocked_user_ids`, `visibility`) in `contracts/openapi.yaml` (citing `data-model.md`: `UserSettings.user_id`)
-- [x] T007 [US2] Define `Relationship` (`follower_id`, `followee_id`, `is_celebrity`, `created_at`) and `TimelineEntry` (`owner_id`, `post_id`, `created_at`) in `contracts/openapi.yaml` (citing `data-model.md`: `Relationship.follower_id`, `TimelineEntry.post_id`)
-- [x] T008 [US2] Define domain event schemas `PostPublished` (`event_id`, `post_id`, `author_id`, `created_at`) and `FanoutPostToUser` (`post_id`, `recipient_id`, `created_at`) in `contracts/openapi.yaml` (citing `data-model.md`: `PostPublished.author_id`, `FanoutPostToUser.recipient_id`)
+- [x] T006 [US2] Define `UserProfile` (`avatar_url` nullable) and `UserSettings` (`muted_user_ids`, `blocked_user_ids`,
+  `visibility`) in `contracts/openapi.yaml` (citing `data-model.md`: `UserSettings.user_id`)
+- [x] T007 [US2] Define `Relationship` (`follower_id`, `followee_id`, `is_celebrity`, `created_at`) and `TimelineEntry`
+  (`owner_id`, `post_id`, `created_at`) in `contracts/openapi.yaml` (citing `data-model.md`: `Relationship.follower_id`,
+  `TimelineEntry.post_id`)
+- [x] T008 [US2] Define domain event schemas `PostPublished` (`event_id`, `post_id`, `author_id`, `created_at`) and
+  `FanoutPostToUser` (`post_id`, `recipient_id`, `created_at`) in `contracts/openapi.yaml` (citing `data-model.md`:
+  `PostPublished.author_id`, `FanoutPostToUser.recipient_id`)
 
 **Checkpoint**: User Stories 1 and 2 complete.
 
@@ -73,12 +85,15 @@ description: "Task list for NewsFeed OpenAPI Entities"
 
 **Goal**: Define `ErrorResponse` and wire `400`, `401`, and `429` error responses to edge endpoints.
 
-**Independent Test**: Verify `ErrorResponse` is referenced by `POST /v1/me/feed` and `GET /v1/me/feed` in `contracts/openapi.yaml`.
+**Independent Test**: Verify `ErrorResponse` is referenced by `POST /v1/me/feed` and `GET /v1/me/feed` in
+`contracts/openapi.yaml`.
 
 ### Implementation for User Story 3
 
-- [x] T009 [US3] Define `ErrorResponse` (`code`, `message`) in `contracts/openapi.yaml` (citing `data-model.md`: `ErrorResponse`)
-- [x] T010 [US3] Attach `400`, `401`, and `429` responses referencing `ErrorResponse` to `POST /v1/me/feed` and `GET /v1/me/feed` in `contracts/openapi.yaml`
+- [x] T009 [US3] Define `ErrorResponse` (`code`, `message`) in `contracts/openapi.yaml` (citing `data-model.md`:
+  `ErrorResponse`)
+- [x] T010 [US3] Attach `400`, `401`, and `429` responses referencing `ErrorResponse` to `POST /v1/me/feed` and
+  `GET /v1/me/feed` in `contracts/openapi.yaml`
 
 **Checkpoint**: All user stories complete.
 
@@ -88,13 +103,15 @@ description: "Task list for NewsFeed OpenAPI Entities"
 
 **Purpose**: Final structural validation
 
-- [x] T011 Validate `contracts/openapi.yaml` YAML syntax and OpenAPI 3.0.3 structure per `specs/001-newsfeed-openapi-entities/quickstart.md`
+- [x] T011 Validate `contracts/openapi.yaml` YAML syntax and OpenAPI 3.0.3 structure per
+  `specs/001-newsfeed-openapi-entities/quickstart.md`
 
 ---
 
 ## Dependencies & Execution Order
 
-- **Phase 1 (Setup)** → **Phase 2 (Foundational)** → **Phase 3 (US1)** → **Phase 4 (US2)** → **Phase 5 (US3)** → **Phase 6 (Polish)**
+- **Phase 1 (Setup)** → **Phase 2 (Foundational)** → **Phase 3 (US1)** → **Phase 4 (US2)** → **Phase 5 (US3)** → **Phase
+  6 (Polish)**
 - All tasks edit `contracts/openapi.yaml`, so execute sequentially in task ID order.
 
 ## Implementation Strategy

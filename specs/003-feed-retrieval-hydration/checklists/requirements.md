@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Feed Retrieval Flow (Read & Hydration)
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-20
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-20
 **Feature**: [spec.md](file:///home/hayashing/IdeaProjects/NewsFeedSystemDesign/specs/003-feed-retrieval-hydration/spec.md)
 
 ## Content Quality

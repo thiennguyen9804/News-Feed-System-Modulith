@@ -1,7 +1,6 @@
 # Specification Quality Checklist: Core Logic Unit, BDD (Cucumber), and k6 Load Testing Suite
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-22
+**Purpose**: Validate specification completeness and quality before proceeding to planning **Created**: 2026-12-22
 **Feature**: [spec.md](file:///home/hayashing/IdeaProjects/NewsFeedSystemDesign/specs/004-testing-suite/spec.md)
 
 ## Content Quality

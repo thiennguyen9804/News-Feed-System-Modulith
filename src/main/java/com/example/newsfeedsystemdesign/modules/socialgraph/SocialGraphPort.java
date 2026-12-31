@@ -8,7 +8,9 @@ import java.util.List;
 
 public interface SocialGraphPort {
     boolean isCelebrity(String userId);
+
     List<String> getFollowerIds(String userId);
+
     List<String> getFollowedCelebrityIds(String userId);
 
     @Service

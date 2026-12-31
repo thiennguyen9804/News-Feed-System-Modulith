@@ -6,6 +6,8 @@ import java.util.List;
 
 public interface RelationshipRepository extends JpaRepository<RelationshipEntity, String> {
     List<RelationshipEntity> findByFolloweeId(String followeeId);
+
     List<RelationshipEntity> findByFollowerId(String followerId);
+
     long countByFolloweeId(String followeeId);
 }
