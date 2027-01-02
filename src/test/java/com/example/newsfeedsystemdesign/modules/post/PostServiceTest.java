@@ -1,15 +1,18 @@
 package com.example.newsfeedsystemdesign.modules.post;
 
 import com.example.newsfeed.contracts.model.CreatePostResponse;
-import com.example.newsfeed.contracts.model.PostPublished;
+import com.example.newsfeed.contracts.model.Post;
+import com.example.newsfeedsystemdesign.modules.fanout.FanoutPort;
+import com.example.newsfeedsystemdesign.modules.notification.NotificationPort;
 import com.example.newsfeedsystemdesign.shared.CacheClient;
 import com.example.newsfeedsystemdesign.shared.Clock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.ApplicationEventPublisher;
 
 import java.net.URI;
 import java.time.OffsetDateTime;
@@ -30,7 +33,9 @@ class PostServiceTest {
     @Mock
     CacheClient cacheClient;
     @Mock
-    ApplicationEventPublisher eventPublisher;
+    FanoutPort fanoutPort;
+    @Mock
+    NotificationPort notificationPort;
     @Mock
     Clock clock;
     @Mock
@@ -40,24 +45,39 @@ class PostServiceTest {
     PostCommandPort.PostService service;
 
     @Test
-    void createPost_persistsCachesAndPublishesEvent() {
+    void createPostPersistsCachesAndPassesSavedPostDirectlyToFanoutAndNotification() {
         OffsetDateTime now = OffsetDateTime.of(2026, 12, 22, 10, 0, 0, 0, ZoneOffset.UTC);
-        when(idGenerator.nextId()).thenReturn("post-1", "evt-1");
+        when(idGenerator.nextId()).thenReturn("post-1");
         when(clock.now()).thenReturn(now);
+        when(postRepository.save(any(PostEntity.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        CreatePostResponse res = service.createPost("user-1", "Hello", List.of(URI.create("https://cdn.example/1.png")));
+        CreatePostResponse response = service.createPost(
+                "user-1", "Hello", List.of(URI.create("https://cdn.example/1.png")));
 
-        assertThat(res.getPostId()).isEqualTo("post-1");
-        assertThat(res.getCreatedAt()).isEqualTo(now);
-        verify(postRepository).save(any(PostEntity.class));
-        verify(cacheClient).put(eq("post:post-1"), any(PostEntity.class));
-        verify(eventPublisher).publishEvent(any(PostPublished.class));
+        assertThat(response.getPostId()).isEqualTo("post-1");
+        assertThat(response.getCreatedAt()).isEqualTo(now);
+        ArgumentCaptor<Post> postCaptor = ArgumentCaptor.forClass(Post.class);
+        verify(fanoutPort).fanout(postCaptor.capture());
+        verify(notificationPort).notifyPostCreated(postCaptor.capture());
+        Post postPassedToBothModules = postCaptor.getAllValues().get(0);
+        assertThat(postCaptor.getAllValues()).hasSize(2);
+        assertThat(postCaptor.getAllValues().get(1)).isSameAs(postPassedToBothModules);
+        assertThat(postPassedToBothModules.getId()).isEqualTo("post-1");
+        assertThat(postPassedToBothModules.getAuthorId()).isEqualTo("user-1");
+        assertThat(postPassedToBothModules.getContent()).isEqualTo("Hello");
+        assertThat(postPassedToBothModules.getCreatedAt()).isEqualTo(now);
+
+        InOrder order = inOrder(postRepository, cacheClient, fanoutPort, notificationPort);
+        order.verify(postRepository).save(any(PostEntity.class));
+        order.verify(cacheClient).put(eq("post:post-1"), any(PostEntity.class));
+        order.verify(fanoutPort).fanout(any(Post.class));
+        order.verify(notificationPort).notifyPostCreated(any(Post.class));
     }
 
     @Test
-    void createPost_rejectsBlankContent() {
+    void createPostRejectsBlankContentWithoutCallingDependencies() {
         assertThatThrownBy(() -> service.createPost("user-1", "   ", List.of()))
                 .isInstanceOf(IllegalArgumentException.class);
-        verifyNoInteractions(postRepository, cacheClient, eventPublisher);
+        verifyNoInteractions(postRepository, cacheClient, fanoutPort, notificationPort);
     }
 }

@@ -1,7 +1,8 @@
 package com.example.newsfeedsystemdesign.modules.fanout;
 
 import com.example.newsfeed.contracts.model.FanoutPostToUser;
-import com.example.newsfeed.contracts.model.PostPublished;
+import com.example.newsfeed.contracts.model.Post;
+import com.example.newsfeedsystemdesign.modules.fanout.FanoutPort;
 import com.example.newsfeedsystemdesign.modules.feed.FeedWritePort;
 import com.example.newsfeedsystemdesign.modules.identity.UserQueryPort;
 import com.example.newsfeedsystemdesign.modules.socialgraph.SocialGraphPort;
@@ -15,7 +16,7 @@ import java.util.List;
 
 @Component
 @RequiredArgsConstructor
-public class FanoutOrchestrator {
+public class FanoutOrchestrator implements FanoutPort {
 
     private final SocialGraphPort socialGraphPort;
     private final UserQueryPort userQueryPort;
@@ -28,10 +29,9 @@ public class FanoutOrchestrator {
         feedWritePort.appendToTimeline(msg.getRecipientId(), msg.getPostId(), msg.getCreatedAt());
     }
 
-    @Async
-    @EventListener
-    public void onPostPublished(PostPublished event) {
-        String authorId = event.getAuthorId();
+    @Override
+    public void fanout(Post post) {
+        String authorId = post.getAuthorId();
         if (socialGraphPort.isCelebrity(authorId)) {
             return;
         }
@@ -39,7 +39,7 @@ public class FanoutOrchestrator {
         List<String> eligible = userQueryPort.filterEligibleRecipients(followers, authorId);
         for (String recipientId : eligible) {
             eventPublisher.publishEvent(
-                    new FanoutPostToUser(event.getPostId(), recipientId, event.getCreatedAt())
+                    new FanoutPostToUser(post.getId(), recipientId, post.getCreatedAt())
             );
         }
     }

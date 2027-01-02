@@ -27,6 +27,9 @@ public interface FeedWritePort {
                     CachedTimeline.class,
                     () -> new CachedTimeline(ownerId, List.of()),
                     timeline -> {
+                        if (timeline.entries().stream().anyMatch(entry -> entry.postId().equals(postId))) {
+                            return timeline;
+                        }
                         List<TimelineEntry> entries = new ArrayList<>(timeline.entries());
                         entries.addFirst(new TimelineEntry(postId, createdAt.toInstant()));
                         entries.sort(Comparator.comparing(TimelineEntry::createdAt).reversed());

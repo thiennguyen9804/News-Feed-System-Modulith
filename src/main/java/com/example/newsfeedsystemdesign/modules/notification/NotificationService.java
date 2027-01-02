@@ -1,27 +1,25 @@
 package com.example.newsfeedsystemdesign.modules.notification;
 
-import com.example.newsfeed.contracts.model.PostPublished;
+import com.example.newsfeed.contracts.model.Post;
 import com.example.newsfeedsystemdesign.shared.Clock;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class NotificationListener {
-
+public class NotificationService implements NotificationPort {
     private final NotificationLogRepository repository;
     private final Clock.IdGenerator idGenerator;
 
+    @Override
     @Async
-    @EventListener
-    public void onPostPublished(PostPublished event) {
+    public void notifyPostCreated(Post post) {
         repository.save(new NotificationLogEntity(
                 idGenerator.nextId(),
-                event.getPostId(),
-                event.getAuthorId(),
-                event.getCreatedAt().toInstant()
+                post.getId(),
+                post.getAuthorId(),
+                post.getCreatedAt().toInstant()
         ));
     }
 }

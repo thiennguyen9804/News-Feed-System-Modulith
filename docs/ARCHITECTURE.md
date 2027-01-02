@@ -30,8 +30,7 @@ To ensure the coding agent builds code that can evolve cleanly into microservice
 * **Stateless edge:** Authentication and rate limiting live at the API Gateway / Edge layer, never inside domain
   modules.
 
-* **Async boundary from day one:** Publishing triggers fanout via an abstract `EventBus` / `MessageQueue` interface
-  (in-memory or DB-backed outbox in the monolith; Kafka/RabbitMQ/SQS in microservices).
+* **Async delivery boundary:** The Post module calls the Fanout module synchronously with the saved `Post`. Fanout dispatches per-recipient timeline tasks asynchronously through `EventBus` / `MessageQueue` (Spring events in the monolith; Kafka/RabbitMQ/SQS in microservices).
 
 * **ID-only references across boundaries:** Store foreign IDs (`author_id`, `post_id`), never embedded ORM entities from
   another module.
@@ -55,10 +54,10 @@ src/
 |------------------|-----------------------------------------------------------------------|----------------------------------------------------------------|-----------------------------------------------------------|
 | **Identity**     | User profile lookup, mute/block/visibility settings                   | `users`, `user_settings`, User Cache                           | `UserQueryPort`                                           | 
 | **Social Graph** | Friend/follower edges, follower counts, celebrity flag                | `relationships` (graph/adjacency), Graph Cache                 | `SocialGraphPort`                                         | 
-| **Post**         | Create/read posts, store CDN media URLs                               | `posts`, Post Cache (hot + normal)                             | `PostCommandPort`, `PostQueryPort`, emits `PostPublished` | 
-| **Fanout**       | Consume `PostPublished`, decide push vs. pull, enqueue delivery tasks | Fanout Queue / Jobs                                            | Consumes `PostPublished`, writes to `FeedWritePort`       | 
+| **Post**         | Create/read posts, store CDN media URLs; pass saved posts directly to Fanout and Notification | `posts`, Post Cache (hot + normal) | `PostCommandPort`, `PostQueryPort` |
+| **Fanout**       | Accept `Post` synchronously, decide push vs. pull, dispatch delivery tasks | Fanout Queue / Jobs | `FanoutPort`, writes to `FeedWritePort` |
 | **Feed**         | Maintain capped timeline index (`<user_id, [post_id]>`), hydrate feed | Feed Timeline Cache only; no timeline database reads or writes | `FeedWritePort`, `FeedQueryPort`                          |
-| **Notification** | Notify friends of new posts                                           | Notification logs                                              | Consumes `PostPublished`                                  | 
+| **Notification** | Asynchronously record/dispatch notifications for newly created posts | Notification logs | `NotificationPort` |
 
 ## 3. Domain Contracts & Ports
 
@@ -113,7 +112,10 @@ HydratedFeedItem {
 
 ```
 
-### Domain Events
+### Shared Event Contracts
+
+`PostPublished` remains available for service-boundary messaging. The Modulith Post Service passes `Post` directly through `FanoutPort` and `NotificationPort`.
+
 
 ```
 PostPublished {
@@ -137,11 +139,11 @@ FanoutPostToUser {
 
 1. **Edge:** Authenticate `auth_token` and apply rate limiting.
 
-2. **Post Module:** Validate content, persist `Post` to Post DB, write to Post Cache, emit `PostPublished`.
+2. **Post Module:** Validate content, persist `Post` to Post DB, write to Post Cache, pass the saved `Post` to Fanout synchronously, and pass it to Notification through its asynchronous port.
 
-3. **Notification Module (async):** Listen to `PostPublished` and trigger push notifications (fire-and-forget).
+3. **Notification Module (async):** Receive the saved `Post` through `NotificationPort` and trigger notification handling (fire-and-forget).
 
-4. **Fanout Module (async):**
+4. **Fanout Module (synchronous call from Post Module):**
 
     * Check author's follower count / celebrity threshold via `SocialGraphPort`.
 
@@ -149,12 +151,12 @@ FanoutPostToUser {
 
         * **Normal users (Push / Fanout-on-Write):** Fetch follower IDs from `SocialGraphPort`, fetch recipient
           preferences via `UserQueryPort`, filter out muted/blocked/restricted recipients, and enqueue
-          `FanoutPostToUser` tasks onto the Message Queue.
+          `FanoutPostToUser` tasks asynchronously. The monolith uses Spring events; a microservice deployment uses its message queue.
 
         * **Celebrities / High-follower users (Pull / Fanout-on-Read):** Skip pushing to avoid hotkey overload;
           followers merge these posts at read time.
 
-5. **Fanout Workers:** Consume `FanoutPostToUser` messages and atomically append `{ post_id, created_at }` to each
+5. **Fanout Workers:** Handle `FanoutPostToUser` tasks asynchronously (Spring event listeners in the monolith, queue consumers in microservices) and atomically append `{ post_id, created_at }` to each
    recipient's timeline cache via `FeedWritePort`. Enforce the configurable max timeline size by trimming oldest
    entries. Timeline entries are not written to the database.
 
@@ -221,7 +223,7 @@ database.
 
 * \[ \] Scaffold bounded contexts under `src/modules/` with strict `public/` port interfaces and private internals.
 
-* \[ \] Implement `Post` module with cache-aside persistence and `PostPublished` event emission.
+* \[ \] Implement `Post` module with cache-aside persistence and direct Fanout/Notification port calls.
 
 * \[ \] Implement `Identity` and `SocialGraph` modules with mock/DB adapters and a configurable
   `CELEBRITY_FOLLOWER_THRESHOLD`.

@@ -1,7 +1,7 @@
 package com.example.newsfeedsystemdesign.modules.fanout;
 
 import com.example.newsfeed.contracts.model.FanoutPostToUser;
-import com.example.newsfeed.contracts.model.PostPublished;
+import com.example.newsfeed.contracts.model.Post;
 import com.example.newsfeedsystemdesign.modules.feed.FeedWritePort;
 import com.example.newsfeedsystemdesign.modules.identity.UserQueryPort;
 import com.example.newsfeedsystemdesign.modules.socialgraph.SocialGraphPort;
@@ -12,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
 
+import java.net.URI;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -34,23 +35,28 @@ class FanoutOrchestratorTest {
     FanoutOrchestrator orchestrator;
 
     @Test
-    void onPostPublished_skipsPushForCelebrity() {
+    void fanoutSkipsPushForCelebrity() {
         when(socialGraphPort.isCelebrity("celeb-1")).thenReturn(true);
 
-        orchestrator.onPostPublished(new PostPublished("e1", "p1", "celeb-1", OffsetDateTime.now()));
+        orchestrator.fanout(post("p1", "celeb-1"));
 
-        verify(eventPublisher, never()).publishEvent(any(FanoutPostToUser.class));
+        verifyNoInteractions(userQueryPort, eventPublisher);
     }
 
     @Test
-    void onPostPublished_enqueuesOnlyEligibleFollowers() {
-        OffsetDateTime now = OffsetDateTime.now();
+    void fanoutEnqueuesOnlyEligibleFollowers() {
+        OffsetDateTime now = OffsetDateTime.parse("2026-12-22T10:00:00Z");
+        Post post = new Post("p1", "u1", "hello", List.of(URI.create("https://cdn.example/1.png")), now);
         when(socialGraphPort.isCelebrity("u1")).thenReturn(false);
         when(socialGraphPort.getFollowerIds("u1")).thenReturn(List.of("f1", "f2"));
         when(userQueryPort.filterEligibleRecipients(List.of("f1", "f2"), "u1")).thenReturn(List.of("f1"));
 
-        orchestrator.onPostPublished(new PostPublished("e1", "p1", "u1", now));
+        orchestrator.fanout(post);
 
         verify(eventPublisher).publishEvent(new FanoutPostToUser("p1", "f1", now));
+    }
+
+    private static Post post(String postId, String authorId) {
+        return new Post(postId, authorId, "hello", List.of(), OffsetDateTime.parse("2026-12-22T10:00:00Z"));
     }
 }
